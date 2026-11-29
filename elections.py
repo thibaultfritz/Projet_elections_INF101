@@ -1,6 +1,18 @@
 # ===== 1. DONNÉES (S45) =====
 # A : lireUnCandidat, lireListeCandidats, affichePrefs
+
 # B : genererUnVotant, genererListeVotants, programme principal
+import random
+def genererUnVotant(n):
+    l_candidats=[]
+    for k in range (n):
+        l_candidats.append(k) # On crée notre liste de n candidats
+    for i in range(n - 1, 0, -1): # On vas changé aléatoirement la position des candidats dans la liste
+        j = random.randint(0, i) # On choisit un index aléatoire entre 0 et i
+        l_candidats[i], l_candidats[j] = l_candidats[j], l_candidats[i]  # On échange les éléments
+    return l_candidats
+
+def genererListeVotants():
 
 # ===== 1. DONNÉES (S45) - partie A =====
 
