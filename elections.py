@@ -12,7 +12,12 @@ def genererUnVotant(n):
         l_candidats[i], l_candidats[j] = l_candidats[j], l_candidats[i]  # On échange les éléments
     return l_candidats
 
-def genererListeVotants():
+def genererListeVotants(nc,nv):
+    l_votants=[]
+    for k in range(nv):
+        l_votants.append(genererUnVotant(nc))
+    return l_votants
+
 
 # ===== 1. DONNÉES (S45) - partie A =====
 
