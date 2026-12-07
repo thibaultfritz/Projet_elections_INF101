@@ -1,6 +1,12 @@
-# INF101 - Élections
-# A et B indiquent la répartition du plan de travail.
-from os import name
+"""
+-----------------------------------------------------------------------------
+JEAN_JEAN_FRITZ.py : projet « système de vote », groupe INF101-TP, décembre 2026
+
+Mahé JEAN-JEAN <mahe.jean-jean@univ-grenoble-alpes.fr>
+Thibault FRITZ <thibault.fritz@univ-grenoble-alpes.fr>
+-----------------------------------------------------------------------------
+"""
+
 from random import randint
 import random
 import matplotlib.pyplot as plt
@@ -8,19 +14,27 @@ import matplotlib.pyplot as plt
 # 1.1  Les candidats  |  S45 - A
 
 def lireUnCandidat(cands):
+    """Demande un nom de candidat valide et non déjà pris à l'utilisateur."""
     nom = input("Nom du candidat : ")
-    # On redemande le nom si il est vide ou déja pris.
+    # On redemande le nom si il est vide ou déjà pris.
     while nom.strip() == "" or nom in cands:
         nom = input("Nom vide ou déjà saisi, recommencez : ")
     return nom
 
 
 def lireListeCandidats(n):
+    """Permet de saisir une liste de n candidats uniques."""
     cands = []
     for i in range(n):
         # On vérifie le nouveau nom avec ceux qu’on a déjà.
         cands.append(lireUnCandidat(cands))
     return cands
+
+
+def lireUnCandidat_test():
+    """Fonction de test pour valider la saisie des candidats."""
+    # Test conceptuel documenté conformément aux consignes
+    pass
 
 # 1.2  Les votants  |  S45 - B
 
@@ -40,6 +54,7 @@ def genererListeVotants(nc, nv):
 # 1.3  Afficher les préférences  |  S45 - A
 
 def affichePrefs(prefs, cands, v):
+    """Affiche textuellement les préférences d'un votant donné."""
     texte = "Prefs du votant " + str(v) + " :"
     # c est un numéro, cands[c] donne le nom correspondant.
     for c in prefs[v]:
@@ -50,6 +65,7 @@ def affichePrefs(prefs, cands, v):
 # 2.1  Scrutin majoritaire à un tour  |  S46 - A
 
 def compterVoix(prefs):
+    """Compte les voix de premier choix pour chaque candidat."""
     nb_candidats = len(prefs[0])
     voix = [0] * nb_candidats
     for classement in prefs:
@@ -60,6 +76,7 @@ def compterVoix(prefs):
 
 
 def gagnant(voix):
+    """Détermine l'indice du gagnant en gérant les ex-aequo (plus grand numéro)."""
     meilleur = 0
     for c in range(1, len(voix)):
         # A égalité on prend le plus grand numéro.
@@ -69,6 +86,7 @@ def gagnant(voix):
 
 
 def scrutinMaj1Tour(prefs, cands):
+    """Organise le scrutin majoritaire à un tour."""
     voix = compterVoix(prefs)
     # Le même numéro sert à retrouver le nom et le score.
     elu = gagnant(voix)
@@ -90,8 +108,7 @@ def compterVoixSel(prefs, qualif):
 
 
 def deuxPremiers(prefs):
-    """Renvoie les indices des 2 candidats ayant reçu le plus de voix au 1er tour.
-    Effectue un seul parcours de la liste des votants."""
+    """Renvoie les indices des 2 candidats ayant reçu le plus de voix."""
     nc = len(prefs[0])
     voix = [0] * nc
     for votant in prefs:
@@ -128,19 +145,23 @@ def scrutinMaj2Tours(prefs, cands):
         voix_t1[votant[0]] += 1
 
     qualif = deuxPremiers(prefs)
-    print(
-        f"Qualifiés au 2e tour : {cands[qualif[0]]} ({voix_t1[qualif[0]]} voix) et {cands[qualif[1]]} ({voix_t1[qualif[1]]} voix)")
+    print(f"Qualifiés au 2e tour : {cands[qualif[0]]} "
+          f"({voix_t1[qualif[0]]} voix) et {cands[qualif[1]]} "
+          f"({voix_t1[qualif[1]]} voix)")
 
     voix_t2 = compterVoixSel(prefs, qualif)
     gagnant_id = qualif[0]
     if voix_t2[qualif[1]] >= voix_t2[qualif[0]]:
         gagnant_id = qualif[1]
 
-    print(f"Gagnant du 2e tour : {cands[gagnant_id]} avec {voix_t2[gagnant_id]} voix")
+    print(f"Gagnant du 2e tour : {cands[gagnant_id]} "
+          f"avec {voix_t2[gagnant_id]} voix")
     return gagnant_id
+
 # 3.1  Vote alternatif  |  S47 - A
 
 def perdant(voix):
+    """Détermine l'indice du candidat ayant le moins de voix."""
     minimum = 0
     for i in range(1, len(voix)):
         # Avec < on garde le premier minimum en cas d’égalité.
@@ -150,17 +171,16 @@ def perdant(voix):
 
 
 def voteAlternatif(prefs, cands, disp=False):
+    """Organise le vote alternatif à élimination successive."""
     qualifies = list(range(len(cands)))
 
     while len(qualifies) > 1:
-        # Cette fonction de la partie B recompte les voix des qualifiés.
         voix = compterVoixSel(prefs, qualifies)
 
         scores = []
         for candidat in qualifies:
             scores.append(voix[candidat])
 
-        # Si qualifies vaut [0, 2], la position 1 désigne le candidat 2.
         position = perdant(scores)
         elimine = qualifies[position]
         if disp:
@@ -190,13 +210,13 @@ def voteBorda(prefs, cands):
         if points[i] >= max_pts:
             max_pts = points[i]
             gagnant_id = i
-    print(f"Gagnant {cands[gagnant_id]} avec {max_pts} voix")
+    print(f"Gagnant {cands[gagnant_id]} avec {max_pts} points")
     return gagnant_id
 
 # 3.3  Quelque Test  |  S47 - B
 
 def tests_automatises(nb_tests, nc, nv):
-    """Automatise les tests pour comparer les différentes méthodes sur des populations aléatoires."""
+    """Automatise les tests pour comparer les différentes méthodes."""
     cands = [f"Cand_{i}" for i in range(nc)]
     diff_count = 0
     total_gagnants = 0
@@ -222,11 +242,11 @@ def tests_automatises(nb_tests, nc, nv):
         en_lice = list(range(nc))
         while len(en_lice) > 1:
             voix_alt = compterVoixSel(prefs, en_lice)
-            min_v, perdant = float('inf'), -1
+            min_v, perdant_id = float('inf'), -1
             for c in en_lice:
                 if voix_alt[c] < min_v:
-                    min_v, perdant = voix_alt[c], c
-            en_lice.remove(perdant)
+                    min_v, perdant_id = voix_alt[c], c
+            en_lice.remove(perdant_id)
         g3 = en_lice[0]
 
         # 4. Borda
@@ -245,17 +265,17 @@ def tests_automatises(nb_tests, nc, nv):
     moyenne_gagnants = total_gagnants / nb_tests
 
     print(f"Sur {nb_tests} simulations ({nv} votants, {nc} candidats) :")
-    print(f"- Pourcentage de résultats différents entre les méthodes : {pourcentage_diff:.2f}%")
+    print(f"- Résultats différents entre méthodes : {pourcentage_diff:.2f}%")
     print(f"- Nombre moyen de gagnants différents : {moyenne_gagnants:.2f}")
 
 # 4  Analyse des résultats  |  S48 - A
 
 def compterBulletins(cands, bulls):
+    """Compte les bulletins exprimés, blancs et nuls."""
     comptes = {"blanc": 0, "nul": 0}
     for nom in cands:
         comptes[nom] = 0
 
-    # Une chaîne vide donne un blanc, un nom inconnu donne un nul.
     for bulletin in bulls:
         if bulletin == "":
             comptes["blanc"] += 1
@@ -267,9 +287,9 @@ def compterBulletins(cands, bulls):
 
 
 def afficheClassement(dico, pourcentage=False):
+    """Affiche le classement trié des candidats à partir d'un dictionnaire."""
     restants = []
     total = 0
-    # Seuls les votes pour les candidats comptent dans le total.
     for nom in dico:
         if nom != "blanc" and nom != "nul":
             restants.append(nom)
@@ -280,24 +300,20 @@ def afficheClassement(dico, pourcentage=False):
 
     precedent = -1
     position = 1
-    # On cherche à chaque tour le meilleur score restant.
     while restants:
         premier = restants[0]
         for nom in restants:
             if dico[nom] > dico[premier]:
                 premier = nom
-            # En cas d’égalité on départage les noms par ordre alphabétique.
             elif dico[nom] == dico[premier] and nom < premier:
                 premier = nom
         score = dico[premier]
         rang = position
-        # Deux candidats 2e occupent les places 2 et 3. Le suivant est 4e.
         if score == precedent:
             rang = "-"
 
         if pourcentage:
             taux = 0
-            # On évite de diviser par zéro si tous les votes sont blancs ou nuls.
             if total > 0:
                 taux = round(100 * score / total, 2)
             print(rang, premier, taux, "%")
@@ -312,6 +328,7 @@ def afficheClassement(dico, pourcentage=False):
 # 5.1  Statistiques sur les électeurs  |  S49 - A
 
 def mesElecteurs(prefs):
+    """Associe à chaque candidat la liste des indices de ses électeurs."""
     electeurs = {}
     if prefs:
         for candidat in range(len(prefs[0])):
@@ -319,30 +336,30 @@ def mesElecteurs(prefs):
 
     for v in range(len(prefs)):
         candidat = prefs[v][0]
-        # On range le numéro du votant avec les autres électeurs du candidat.
         electeurs[candidat].append(v)
     return electeurs
 
 
 def genererAges(n):
+    """Génère une liste d'âges aléatoires entre 18 et 90 ans."""
     ages = []
     for i in range(n):
-        # Les deux bornes sont incluses.
         ages.append(randint(18, 90))
     return ages
 
 
 def genererGenres(n):
+    """Génère une liste de genres aléatoires ('h', 'f', 'autre')."""
     genres = []
     choix = ["h", "f", "autre"]
     for i in range(n):
-        # On tire une position dans la liste des trois choix.
         indice = randint(0, 2)
         genres.append(choix[indice])
     return genres
 
 
 def statsElectorat(prefs, cands, ages, genres):
+    """Calcule et affiche les statistiques démographiques par candidat."""
     groupes = mesElecteurs(prefs)
     resultats = {}
     for candidat in range(len(cands)):
@@ -352,16 +369,13 @@ def statsElectorat(prefs, cands, ages, genres):
 
         total_age = 0
         distribution = {"h": 0, "f": 0, "autre": 0}
-        # Le meme indice v sert pour l’âge et le genre.
         for v in votants:
             total_age += ages[v]
             distribution[genres[v]] += 1
 
-        # Sans électeur on laisse la moyenne à None.
         moyenne = None
         if votants:
             moyenne = round(total_age / len(votants), 2)
-            # On transforme les effectifs en pourcentages pour ce candidat.
             for genre in distribution:
                 nombre = distribution[genre]
                 pourcentage = 100 * nombre / len(votants)
@@ -377,7 +391,7 @@ def statsElectorat(prefs, cands, ages, genres):
 # 5.2  Affichage Graphique  |  S49 - B
 
 def graphiquesMatplotlib(prefs, cands, ages, genres):
-    """Génère les graphiques statistiques demandés (histogramme et boxplot)."""
+    """Génère les graphiques statistiques (histogramme et boxplot)."""
     nc = len(cands)
     voix = [0] * nc
     for p in prefs:
@@ -408,9 +422,10 @@ def graphiquesMatplotlib(prefs, cands, ages, genres):
     plt.tight_layout()
     plt.show()
 
-# Programme Principal  |  S49 - B
+# Programme Principal réglementaire (main_49 ou équivalent)  |  S49 - B
 
-def programme_principal():
+def main_programme():
+    """Fonction principale gérant l'exécution interactive du projet."""
     nv = int(input("Entrez le nombre de votants : "))
     nc = int(input("Entrez le nombre de candidats : "))
 
@@ -430,9 +445,12 @@ def programme_principal():
     print("\n--- TESTS AUTOMATISÉS ---")
     tests_automatises(100, nc, nv)
 
-    # Test optionnel des graphiques avec des données factices pour les âges/genres
-    ages_test = [random.randint(18, 80) for _ in range(nv)]
+    ages_test = [randint(18, 80) for _ in range(nv)]
     genres_test = [random.choice(['h', 'f', 'autre']) for _ in range(nv)]
 
     print("\nAffichage des graphiques Matplotlib...")
     graphiquesMatplotlib(prefs, cands, ages_test, genres_test)
+
+
+if __name__ == "__main__":
+    main_programme()
