@@ -244,26 +244,3 @@ def statsElectorat(prefs, cands, ages, genres):
 
         resultats[candidat] = {"moyenne": moyenne, "distribution": distribution}
     return resultats
-
-
-# Exemple à lancer avec 3 candidats et 5 votants
-
-if __name__ == "__main__":
-    cands = lireListeCandidats(3)
-    print(cands)
-
-    # Pour un tirage au hasard, remplacer la liste par genererListeVotants(3, 5).
-    prefs = [
-        [0, 1, 2],
-        [0, 2, 1],
-        [1, 0, 2],
-        [2, 0, 1],
-        [0, 2, 1]
-    ]
-
-    affichePrefs(prefs, cands, 0)
-    # Avec ces cinq votes on doit trouver [3, 1, 1].
-    voix = compterVoix(prefs)
-    print("Nombre de voix :", voix)
-    print("Numéro du gagnant :", gagnant(voix))
-    scrutinMaj1Tour(prefs, cands)
