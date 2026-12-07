@@ -1,6 +1,6 @@
 # INF101 - Élections
 # A et B indiquent la répartition du plan de travail.
-
+from os import name
 from random import randint
 import random
 import matplotlib.pyplot as plt
@@ -400,7 +400,7 @@ def graphiquesMatplotlib(prefs, cands, ages, genres):
     ages_par_cand = [[ages[v] for v in electeurs_par_cand[i]] for i in range(nc)]
 
     plt.subplot(1, 2, 2)
-    plt.boxplot(ages_par_cand, labels=cands)
+    plt.boxplot(ages_par_cand, tick_labels=cands)
     plt.title("Répartition des âges par candidat")
     plt.xlabel("Candidats")
     plt.ylabel("Âge")
