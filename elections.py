@@ -18,9 +18,6 @@ def genererListeVotants(nc, nv):
         listeVotants.append(genererUnVotant(nc))
     return listeVotants
 
-def programme_principal(nc,nv):
-    
-
 # ===== 1. DONNÉES (S45) - partie A =====
 
 def lireUnCandidat(cands): #cands est une liste de noms des candidats qui ont déja été choisis
